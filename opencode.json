@@ -1,0 +1,55 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "permissions": [
+    { "action": "skill", "resource": "domain-modeling", "effect": "deny" },
+    { "action": "skill", "resource": "wizard", "effect": "ask" }
+  ],
+  "agents": {
+    "build": {
+      "steps": 80,
+      "request": {
+        "body": {
+          "reasoningEffort": "high",
+          "budgetTokens": 32000
+        }
+      }
+    },
+    "plan": {
+      "steps": 40,
+      "request": {
+        "body": {
+          "reasoningEffort": "high"
+        }
+      }
+    },
+    "explore": {
+      "model": "opencode/hy4-flash-free",
+      "steps": 30,
+      "request": {
+        "body": {
+          "reasoningEffort": "low"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest"]
+      },
+      "github": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
+        "environment": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_PERSONAL_ACCESS_TOKEN}"
+        }
+      }
+    }
+  }
+}
