@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:25-alpine
 
 WORKDIR /app
 # production mode: Express error pages carry no stack traces

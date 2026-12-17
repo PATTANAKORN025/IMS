@@ -1,12 +1,19 @@
-.PHONY: help up up-prod down restart build-flows deploy-flows verify backup restore check check-env test-unit test-load test-visual test-visual-ldi logs validate-flows validate-dashboards snapshot-flows doctor
+.PHONY: help up up-prod down restart build-flows deploy-flows verify backup restore check check-env test-unit test-load test-visual test-visual-ldi logs validate-flows validate-dashboards snapshot-flows doctor tls-cert
 .DEFAULT_GOAL := help
 
 # `make` alone lists every target that carries a `## description` comment.
 help: ## List targets
 	@node scripts/make-help.js
 
-build-flows: ## Merge nodered_data/flows/*.json into flows.json
+build-flows: ## Rebuild Node-RED flows.json from split files
 	node scripts/build-flows.js
+
+tls-cert: ## Generate local self-signed TLS certs in proxy/certs (gitignored)
+ifeq ($(OS),Windows_NT)
+	pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/generate-tls-cert.ps1
+else
+	bash scripts/generate-tls-cert.sh
+endif
 
 up: build-flows ## Check .env, then start the stack
 	node scripts/check-env.js
@@ -35,14 +42,14 @@ else
 	bash scripts/verify-deployment.sh
 endif
 
-backup: ## Dump the database to ./backups (gzip)
+backup: ## Dump and encrypt the database to ./backups (.sql.gz.enc + .sha256)
 ifeq ($(OS),Windows_NT)
 	powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1
 else
 	bash scripts/backup-db.sh
 endif
 
-restore: ## Restore a dump: make restore FILE=backups/<file>.sql.gz
+restore: ## Restore a dump: make restore FILE=backups/<file>.sql.gz[.enc]
 	bash scripts/restore-db.sh $(FILE)
 
 check: ## Full local gate: the same checks as the pre-commit hook

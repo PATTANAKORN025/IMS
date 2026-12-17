@@ -12,7 +12,7 @@
 >
 > แหล่งข้อมูลอ้างอิงหลัก (Source of truth): แค็ตตาล็อก `information_schema` และ `timescaledb_information.*` ของฐานข้อมูลจริง — โดยการดึงข้อมูลด้วยคิวรีโดยตรง และไม่มีการพิมพ์ด้วยตนเอง การตรวจสอบของ CI (`node scripts/generate-schema-inventory.js --check`) จะทำให้การบิลด์ล้มเหลวหากไฟล์นี้ไม่ตรงกับสิ่งที่ฐานข้อมูลรายงานในปัจจุบัน จำเป็นต้องให้คอนเทนเนอร์ `timescaledb` ทำงานอยู่และผ่านการไมเกรตอย่างสมบูรณ์
 >
-> สร้างล่าสุด: 2026-10-02 | การไมเกรตที่ใช้: 69 (013-094) | ตาราง: 14 | Continuous aggregates: 7 | มุมมองปกติ (Plain views): 11 | Materialized views: 3
+> สร้างล่าสุด: 2026-12-16 | การไมเกรตที่ใช้: 71 (013-096) | ตาราง: 14 | Continuous aggregates: 7 | มุมมองปกติ (Plain views): 11 | Materialized views: 3
 
 ## ตาราง (Tables)
 

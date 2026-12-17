@@ -28,7 +28,14 @@ function run(authorization, token = TOKEN) {
   const headers = authorization === undefined ? {} : { authorization };
   const sandbox = {
     msg: { req: { headers }, payload: { alerts: [] } },
-    env: { get: (k) => (k === 'ALERT_WEBHOOK_TOKEN' ? token : undefined) },
+    env: {
+      get: (k) => {
+        if (k === 'ALERT_WEBHOOK_TOKEN') return token;
+        if (k === 'LINE_CHANNEL_ACCESS_TOKEN') return 'test-line-token';
+        if (k === 'LINE_USER_ID') return 'test-line-user';
+        return undefined;
+      },
+    },
     node: { error() {}, warn() {} },
   };
   return vm.runInNewContext(`(function(){ ${FUNC}\n })()`, sandbox);

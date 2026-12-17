@@ -10,7 +10,7 @@
 > currently reports. Requires the `timescaledb` container to be running
 > and fully migrated.
 >
-> Last generated: 2026-10-02 | Migrations applied: 69 (013-094) | Tables: 14 | Continuous aggregates: 7 | Plain views: 11 | Materialized views: 3
+> Last generated: 2026-12-16 | Migrations applied: 71 (013-096) | Tables: 14 | Continuous aggregates: 7 | Plain views: 11 | Materialized views: 3
 
 ## Tables
 

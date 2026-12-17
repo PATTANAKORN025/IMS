@@ -12,7 +12,8 @@
     "mermaid": "11.17.2",
     "playwright": "^1.63.0",
     "prettier": "^3.9.9",
-    "svgo": "^4.0.2"
+    "svgo": "^4.0.2",
+    "typescript": "^5.9.3"
   },
   "release": {
     "branches": [

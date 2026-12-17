@@ -411,7 +411,7 @@ docker compose exec -T timescaledb sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES
 0 2 * * * cd /path/to/IMS && bash scripts/backup-db.sh
 ```
 
-`scripts/backup-db.sh` เขียนไฟล์ dump แบบ gzip ลง `./backups/` (อยู่ใน .gitignore) และลบไฟล์ที่เก่ากว่า 30 วัน ไฟล์ dump มีข้อมูลการผลิตจริง ห้ามย้ายไปไว้ใน path ที่ git ติดตาม และต้องจำกัดสิทธิ์เข้าถึงไดเรกทอรีสำรอง
+`scripts/backup-db.sh` เขียนไฟล์ dump แบบเข้ารหัส (`.sql.gz.enc`) พร้อม `.sha256` ลง `./backups/` (อยู่ใน .gitignore) ลบ plaintext และลบไฟล์สำรองที่เก่ากว่า 30 วัน ตั้ง `BACKUP_OFFSITE_DIR` หรือ `BACKUP_OFFSITE_UPLOAD_CMD` เพื่อคัดลอกออกนอกเครื่อง ดู [การสำรองและกู้คืนข้อมูล](../operations/BACKUP_RESTORE.md) ไฟล์สำรองมีข้อมูลการผลิตจริง ห้ามย้ายไปไว้ใน path ที่ git ติดตาม และต้องจำกัดสิทธิ์เข้าถึงไดเรกทอรีสำรองกับคีย์เข้ารหัส
 
 ### การสำรอง Flow
 

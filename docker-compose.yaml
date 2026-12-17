@@ -47,7 +47,10 @@ x-resource-large: &resource-large
 services:
   # ── TimescaleDB ───────────────────────────────────────────
   timescaledb:
-    image: timescale/timescaledb:2.29.2-pg16
+    build:
+      context: ./postgres
+      dockerfile: Dockerfile
+    image: ims-timescaledb:2.32.3-pg16
     container_name: ims-timescaledb
     # parallel query uses /dev/shm; the Docker default of 64 MB is too small for it
     shm_size: 256mb
@@ -178,7 +181,7 @@ services:
 
   # ── Prometheus ────────────────────────────────────────────
   prometheus:
-    image: prom/prometheus:v3.15.0
+    image: prom/prometheus:v3.17.0
     container_name: ims-prometheus
     <<: [*default-restart, *default-hardening, *no-caps]
     init: true
@@ -211,7 +214,7 @@ services:
 
   # ── Alertmanager ──────────────────────────────────────────
   alertmanager:
-    image: prom/alertmanager:v0.34.1
+    image: prom/alertmanager:v0.35.1
     container_name: ims-alertmanager
     <<: [*default-restart, *default-hardening, *no-caps]
     init: true
@@ -241,7 +244,7 @@ services:
 
   # ── Grafana ───────────────────────────────────────────────
   grafana:
-    image: grafana/grafana:13.1.2
+    image: grafana/grafana:13.4.0
     container_name: ims-grafana
     <<: [*default-restart, *default-hardening, *no-caps]
     init: true
@@ -254,7 +257,7 @@ services:
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?GRAFANA_DB_PASSWORD required in .env}
       # Everything else (security, plugins, sanitize, home dashboard, log level) is in
       # monitoring/grafana/grafana.ini; only secrets and per-deployment values live here.
-      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:3000}
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-https://localhost:3000}
       # contact point bearer token for Node-RED's /alert-webhook
       ALERT_WEBHOOK_TOKEN: ${ALERT_WEBHOOK_TOKEN:?set ALERT_WEBHOOK_TOKEN in .env}
       GF_RENDERING_SERVER_URL: http://renderer:8081/render
@@ -304,8 +307,9 @@ services:
     init: true
     volumes:
       - ./proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./proxy/certs:/etc/nginx/certs:ro
     ports:
-      - "${GRAFANA_PORT:-3000}:80"
+      - "${GRAFANA_PORT:-3000}:443"
     deploy:
       resources:
         limits: *resource-small
@@ -329,7 +333,7 @@ services:
   # ── Grafana Image Renderer ───────────────────────────────
   renderer:
     # pinned to the version proven in the running stack; Dependabot proposes upgrades
-    image: grafana/grafana-image-renderer:v5.12.4
+    image: grafana/grafana-image-renderer:v5.12.14
     container_name: ims-grafana-renderer
     <<: [*default-restart, *default-hardening, *no-caps]
     environment:
@@ -348,7 +352,10 @@ services:
 
   # ── SNMP Simulator ────────────────────────────────────────
   snmpsim:
-    image: tandrup/snmpsim:v0.4
+    build:
+      context: ./monitoring/snmpsim
+      dockerfile: Dockerfile
+    image: ims-snmpsim:1.3.0
     container_name: ims-snmpsim
     <<: [*default-restart, *default-hardening, *no-caps]
     init: true
@@ -357,7 +364,7 @@ services:
       - NET_BIND_SERVICE
       - SETUID
       - SETGID
-    entrypoint: ["python", "/usr/local/bin/snmpsimd.py"]
+    entrypoint: ["snmpsim-command-responder"]
     command:
       - --data-dir=/data
       - --agent-udpv4-endpoint=0.0.0.0:${SNMP_PORT:-161}
@@ -378,7 +385,7 @@ services:
 
   # ── Blackbox Exporter (Uptime/SLA Probes) ─────────────────
   blackbox-exporter:
-    image: prom/blackbox-exporter:v0.28.0
+    image: prom/blackbox-exporter:v0.30.0
     container_name: ims-blackbox
     <<: [*default-restart, *default-hardening, *no-caps]
     init: true
@@ -405,7 +412,10 @@ services:
 
   # ── Database Migrations (one-shot init container) ──────────
   db-migrate:
-    image: timescale/timescaledb:2.29.2-pg16
+    build:
+      context: ./postgres
+      dockerfile: Dockerfile
+    image: ims-timescaledb:2.32.3-pg16
     container_name: ims-db-migrate
     restart: "no"
     <<: [*default-hardening, *no-caps]
@@ -448,7 +458,7 @@ services:
       PGDATABASE: ${POSTGRES_DB}
       PGUSER: alarm_api_writer
       PGPASSWORD: ${ALARM_API_DB_PASSWORD:?set ALARM_API_DB_PASSWORD in .env}
-      ALARM_API_ALLOWED_ORIGIN: ${GRAFANA_ROOT_URL:-http://localhost:3000}
+      ALARM_API_ALLOWED_ORIGIN: ${GRAFANA_ROOT_URL:-https://localhost:3000}
       PORT: "4000"
     # No host port published -- reachable only through the proxy service's
     # /alarm-api/ path, which is auth_request-gated on Grafana's own
@@ -630,7 +640,7 @@ services:
   # /containers only (POST=0); everything else is denied. It sits on its own
   # internal network that only the archiver joins.
   docker-socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.5.0
+    image: tecnativa/docker-socket-proxy:3.4
     container_name: ims-docker-socket-proxy
     <<: [*default-restart, *default-hardening, *no-caps]
     environment:
@@ -646,7 +656,7 @@ services:
   # ── pgAdmin 4 ─────────────────────────────────────────────
   pgadmin:
     # pinned to the version proven in the running stack; Dependabot proposes upgrades
-    image: dpage/pgadmin4:9.18
+    image: dpage/pgadmin4:9.20
     container_name: ims-pgadmin4
     restart: unless-stopped
     environment:

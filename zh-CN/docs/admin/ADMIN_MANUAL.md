@@ -411,7 +411,7 @@ docker compose exec -T timescaledb sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES
 0 2 * * * cd /path/to/IMS && bash scripts/backup-db.sh
 ```
 
-`scripts/backup-db.sh` 将 gzip 压缩的转储写入 `./backups/`（已被 gitignore 忽略），并删除超过 30 天的转储。转储文件包含真实生产数据：切勿将其移动到受 git 跟踪的路径，并限制对备份目录的访问。
+`scripts/backup-db.sh` 将加密转储（`.sql.gz.enc`）及 `.sha256` 校验和写入 `./backups/`（已被 gitignore 忽略），删除明文并清理超过 30 天的备份。设置 `BACKUP_OFFSITE_DIR` 或 `BACKUP_OFFSITE_UPLOAD_CMD` 以启用异地复制；详见[备份与恢复](../operations/BACKUP_RESTORE.md)。备份文件包含真实生产数据：切勿将其移动到受 git 跟踪的路径，并限制对备份目录和加密密钥的访问。
 
 ### Flow 备份
 

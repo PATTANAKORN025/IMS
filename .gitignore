@@ -189,6 +189,7 @@ Apex3Layout/
 *real-machine-map*
 *factory-layout*
 private/
+proxy/certs/
 
 
 # Grafana plugins -- installed at container start from [plugins] preinstall_sync

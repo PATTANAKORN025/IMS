@@ -22,8 +22,9 @@
 
 | 脚本 | 用途说明 | 执行入口 (Entry point) |
 | --- | --- | --- |
-| `backup-db.sh` / `.ps1` | 在容器内执行 `pg_dump -Z` 并通过 `docker cp` 复制导出 | `make backup` |
-| `restore-db.sh` | 将 `.sql.gz` 备份文件恢复至运行中的数据库 | `make restore FILE=…` |
+| `backup-db.sh` / `.ps1` | 在容器内执行 `pg_dump -Z`，通过 `backup-crypto.js` 加密并写入 `.sha256`，可选异地复制/上传 | `make backup` |
+| `backup-crypto.js` | AES-256-CBC PBKDF2-HMAC-SHA256 加解密与 SHA-256 辅助脚本 | 由备份/恢复脚本调用 |
+| `restore-db.sh` | 校验/解密 `.sql.gz.enc` 或接受 `.sql.gz`，再恢复至运行中的数据库 | `make restore FILE=…` |
 | `dr-test.sh`, `dr-verify-restore.sh`, `dr-restore-table-data.py` | 灾难恢复演练与恢复校验脚本 | 直接执行 |
 
 详细说明参见 [备份与恢复操作手册](../docs/operations/BACKUP_RESTORE.md)。

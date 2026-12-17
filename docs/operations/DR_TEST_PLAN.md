@@ -140,7 +140,7 @@ Simulate a catastrophic bare-metal failure requiring a 100% ground-up rebuild of
 
 ## 6. Related Documentation
 
-- `docs/operations/BACKUP_RESTORE.md` — What the backup scripts do today, how to verify a restore, and the encryption and PITR steps that are not shipped yet.
+- `docs/operations/BACKUP_RESTORE.md` — Encrypted backup and restore procedures, off-site copy hooks, verification drills, and the remaining PITR gap.
 - `docs/operations/INCIDENT_RESPONSE.md` — On-call escalation playbooks and incident response procedures.
 - `docs/architecture/DATA_RETENTION.md` — Columnar compression intervals and data retention policies.
 - `docs/sre/SLO_DEFINITIONS.md` — Service level objectives and error budget allocation.

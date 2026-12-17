@@ -22,8 +22,9 @@
 
 | สคริปต์ | วัตถุประสงค์ | จุดเรียกใช้งาน (Entry point) |
 | --- | --- | --- |
-| `backup-db.sh` / `.ps1` | ทำ `pg_dump -Z` ภายในคอนเทนเนอร์ และคัดลอกออกมาด้วย `docker cp` | `make backup` |
-| `restore-db.sh` | กู้คืนไฟล์ดัมพ์ `.sql.gz` กลับเข้าสู่ฐานข้อมูลที่กำลังทำงาน | `make restore FILE=…` |
+| `backup-db.sh` / `.ps1` | ทำ `pg_dump -Z` ภายในคอนเทนเนอร์ เข้ารหัสด้วย `backup-crypto.js` เขียน `.sha256` และสำรองออกนอกเครื่องตามค่าเลือก | `make backup` |
+| `backup-crypto.js` | ตัวช่วยเข้ารหัส/ถอดรหัส AES-256-CBC PBKDF2-HMAC-SHA256 และ SHA-256 | เรียกโดย backup/restore |
+| `restore-db.sh` | ตรวจสอบ/ถอดรหัส `.sql.gz.enc` หรือรับ `.sql.gz` แล้วกู้คืนเข้าสู่ฐานข้อมูลที่กำลังทำงาน | `make restore FILE=…` |
 | `dr-test.sh`, `dr-verify-restore.sh`, `dr-restore-table-data.py` | ซักซ้อมกู้ภัยพิบัติและตรวจสอบผลการกู้คืน | เรียกตรง (direct) |
 
 ดูรายละเอียดเพิ่มเติมที่ [การสำรองและกู้คืนข้อมูล](../docs/operations/BACKUP_RESTORE.md)

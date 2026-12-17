@@ -12,6 +12,11 @@
 #    IMS_MIGRATION_DEFERRED (084-086 do this when the eap_backup database
 #    does not exist yet). A deferred file is not recorded, so it runs again on
 #    the next start and applies once its prerequisite exists.
+#
+# Content integrity: public.schema_migrations.checksum stores the SHA-256 of
+# each applied migration file. Empty and legacy sentinel values (`pre-seeded`)
+# are backfilled on the first run after this contract is installed. A later
+# mismatch aborts before any new migration runs.
 set -e
 
 MIGRATIONS_DIR="/migrations"
@@ -37,18 +42,54 @@ until pg_isready -h "${PGHOST:-timescaledb}" -p "${PGPORT:-5432}" -U "${POSTGRES
     sleep 1
 done
 
-# Ensure tracking table exists
+# Ensure tracking table and checksum column exist
 psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER}" --dbname "${POSTGRES_DB}" -c "
 CREATE TABLE IF NOT EXISTS public.schema_migrations (
     version TEXT PRIMARY KEY,
     filename TEXT NOT NULL,
-    applied_at TIMESTAMPTZ DEFAULT NOW()
+    applied_at TIMESTAMPTZ DEFAULT NOW(),
+    checksum TEXT
 );
+ALTER TABLE public.schema_migrations ADD COLUMN IF NOT EXISTS checksum TEXT;
 "
+
+hash_file() {
+    sha256sum "$1" | cut -d' ' -f1
+}
+
+# Verify/backfill checksums for already-applied migrations before applying
+# anything new. The built-in 001-init-timescaledb row has no file in
+# /migrations and keeps its `builtin-v2` sentinel.
+for f in $(ls -1 "$MIGRATIONS_DIR"/*.sql 2>/dev/null | sort); do
+    fname=$(basename "$f")
+    version="${fname%.sql}"
+    file_hash=$(hash_file "$f")
+
+    EXISTS=$(psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER}" --dbname "${POSTGRES_DB}" -t -A -c "SELECT COUNT(*) FROM public.schema_migrations WHERE version = '${version}';")
+    if [ "$EXISTS" != "1" ]; then
+        continue
+    fi
+
+    STORED=$(psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER}" --dbname "${POSTGRES_DB}" -t -A -c "SELECT COALESCE(checksum, '') FROM public.schema_migrations WHERE version = '${version}';")
+    if [ "$STORED" = "$file_hash" ]; then
+        continue
+    fi
+
+    if [ -z "$STORED" ] || [ "$STORED" = "pre-seeded" ]; then
+        psql -q -v ON_ERROR_STOP=1 --username "${POSTGRES_USER}" --dbname "${POSTGRES_DB}" -c "UPDATE public.schema_migrations SET checksum = '${file_hash}' WHERE version = '${version}';"
+        echo "  Backfilled checksum: $fname"
+    else
+        echo "ERROR: checksum mismatch for applied migration $fname" >&2
+        echo "  recorded: $STORED" >&2
+        echo "  current:  $file_hash" >&2
+        exit 1
+    fi
+done
 
 for f in $(ls -1 "$MIGRATIONS_DIR"/*.sql 2>/dev/null | sort); do
     fname=$(basename "$f")
     version="${fname%.sql}"
+    file_hash=$(hash_file "$f")
 
     EXISTS=$(psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER}" --dbname "${POSTGRES_DB}" -t -A -c "SELECT COUNT(*) FROM public.schema_migrations WHERE version = '${version}';")
 
@@ -67,7 +108,7 @@ for f in $(ls -1 "$MIGRATIONS_DIR"/*.sql 2>/dev/null | sort); do
             PENDING=$((PENDING - 1))
             continue
         fi
-        psql -q -v ON_ERROR_STOP=1 --username "${POSTGRES_USER}" --dbname "${POSTGRES_DB}" -c "INSERT INTO public.schema_migrations (version, filename) VALUES ('${version}', '${fname}');"
+        psql -q -v ON_ERROR_STOP=1 --username "${POSTGRES_USER}" --dbname "${POSTGRES_DB}" -c "INSERT INTO public.schema_migrations (version, filename, checksum) VALUES ('${version}', '${fname}', '${file_hash}');"
         echo "OK"
         APPLIED=$((APPLIED + 1))
     else

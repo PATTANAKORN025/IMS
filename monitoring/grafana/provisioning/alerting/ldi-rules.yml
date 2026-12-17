@@ -15,6 +15,8 @@ groups:
     interval: 5m
     rules:
       - uid: ldi-quality-drift-001
+        noDataState: OK
+        execErrState: KeepLast
         title: "LDI Quality Drift — Max PE exceeds tolerance"
         condition: C
         data:
@@ -68,9 +70,13 @@ groups:
           category: quality
 
       - uid: ldi-process-capability-002
-        # paused 2026-09-24: each evaluation of v_machine_spc_ranking ran 40-80 s and piled
-        # up on the shared database until it thrashed; unpause once the view is fixed
-        isPaused: true
+        # Unpaused per operator request. The view still scans raw ldi_data; keep the
+        # CAGG proposal in docs/architecture/cagg-migration-proposal.md as the
+        # performance follow-up. The view anchors to max(raw time), so this rule can
+        # evaluate stale source rows as current if the pipeline stops ingesting.
+        isPaused: false
+        noDataState: KeepLast
+        execErrState: KeepLast
         title: "LDI Process Capability — Cpk below 1.33"
         condition: C
         data:
@@ -102,7 +108,7 @@ groups:
                 - evaluator:
                     type: gt
                     params: [0]
-        for: 5m
+        for: 10m
         annotations:
           summary: "Machine {{ $labels.eqp_id }} Cpk={{ $values.A }} below capable threshold"
           description: "Process capability index has fallen below 1.33. Process is no longer capable."
@@ -112,6 +118,8 @@ groups:
           category: spc
 
       - uid: ldi-je-drift-003
+        noDataState: OK
+        execErrState: KeepLast
         title: "LDI Quality Drift — Max JE exceeds tolerance"
         condition: C
         data:
@@ -165,6 +173,8 @@ groups:
           category: quality
 
       - uid: ldi-je-capability-004
+        noDataState: OK
+        execErrState: KeepLast
         # paused 2026-09-24: same view and same pile-up as ldi-process-capability-002
         isPaused: true
         title: "LDI JE Process Capability — Cpk below 1.33"
@@ -208,6 +218,8 @@ groups:
           category: spc
 
       - uid: ldi-machine-alarm-005
+        noDataState: OK
+        execErrState: KeepLast
         title: "LDI Machine Alarm — new alarm in database"
         condition: C
         data:
@@ -248,6 +260,8 @@ groups:
           category: alarm
 
       - uid: ldi-temp-high-006
+        noDataState: OK
+        execErrState: KeepLast
         title: "LDI Temperature High — above 24°C spec limit"
         condition: C
         data:

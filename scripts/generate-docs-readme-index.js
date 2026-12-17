@@ -81,9 +81,24 @@ for (const root of ROOTS) {
       // could disagree between machines
       .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
+    // Localized README diagrams mirror the canonical English directory so the
+    // node ids stay identical across locales (tests/lint/mermaid-lint.js).
+    // The file index below still lists this locale's own files.
+    let diagramFiles = files;
+    if (root.dir !== 'docs') {
+      const canonicalDir = path.join(ROOT_DIR, 'docs', entry.name);
+      if (fs.existsSync(canonicalDir)) {
+        diagramFiles = fs
+          .readdirSync(canonicalDir, { withFileTypes: true })
+          .filter((e) => e.isFile() && e.name.endsWith('.md') && e.name !== 'README.md')
+          .map((e) => e.name)
+          .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      }
+    }
+
     const head = text.slice(0, mapH.index + mapH[0].length);
     const index = files.map((f) => `- [${f}](${f})`).join('\n');
-    const rebuilt = `${head}\n\n${mapBlock(root, entry.name, files)}\n\n${idxH[0]}\n\n${index}\n`;
+    const rebuilt = `${head}\n\n${mapBlock(root, entry.name, diagramFiles)}\n\n${idxH[0]}\n\n${index}\n`;
 
     if (rebuilt !== text) {
       changed.push(path.relative(ROOT_DIR, readmePath));

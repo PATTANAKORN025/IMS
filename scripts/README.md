@@ -22,8 +22,9 @@ A script that only fixed one historical problem does not belong here: delete it 
 
 | Script | Purpose | Entry point |
 | --- | --- | --- |
-| `backup-db.sh` / `.ps1` | `pg_dump -Z` inside the container, copied out with `docker cp` | `make backup` |
-| `restore-db.sh` | Restores a `.sql.gz` dump into the live database | `make restore FILE=…` |
+| `backup-db.sh` / `.ps1` | `pg_dump -Z` inside the container, encrypts with `backup-crypto.js`, writes `.sha256`, optional off-site copy/upload | `make backup` |
+| `backup-crypto.js` | AES-256-CBC PBKDF2-HMAC-SHA256 encrypt/decrypt and SHA-256 helper | called by backup/restore |
+| `restore-db.sh` | Verifies/decrypts `.sql.gz.enc` or accepts `.sql.gz`, then restores into the live database | `make restore FILE=…` |
 | `dr-test.sh`, `dr-verify-restore.sh`, `dr-restore-table-data.py` | Disaster-recovery drill and restore verification | direct |
 
 See [Backup & Restore](../docs/operations/BACKUP_RESTORE.md).

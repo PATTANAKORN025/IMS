@@ -1,11 +1,15 @@
-FROM node:22-alpine
+FROM node:25-alpine
 
 WORKDIR /app
 # production mode: Express error pages carry no stack traces
 ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-fund --no-audit
+# Keep the runtime image patched and drop npm's bundled dependencies (tar,
+# pacote, etc.) that this read-only service never invokes at runtime.
+RUN npm ci --omit=dev --no-fund --no-audit \
+  && apk update && apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY server.js ./
 COPY lib ./lib

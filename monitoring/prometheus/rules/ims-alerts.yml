@@ -164,3 +164,42 @@ groups:
         annotations:
           summary: "{{ $value }} device(s) stuck in circuit breaker OPEN state"
           description: "Devices have been unreachable for >15 minutes. Check network connectivity and device status."
+
+  - name: alert_delivery
+    rules:
+      - alert: AlertDeliveryUnconfigured
+        expr: ims_alert_delivery_configured_channels == 0
+        for: 5m
+        labels:
+          severity: critical
+          component: alerting
+        annotations:
+          summary: "No alert delivery channel configured"
+          description: "Node-RED has neither LINE nor Microsoft Teams configured; alert webhooks are rejected with HTTP 503."
+      - alert: AlertDeliveryChannelMissing
+        expr: ims_alert_delivery_line_configured == 0 or ims_alert_delivery_teams_configured == 0
+        for: 15m
+        labels:
+          severity: warning
+          component: alerting
+        annotations:
+          summary: "Alert delivery channel not configured"
+          description: "One of LINE or Microsoft Teams is not configured; alerts can only deliver through the remaining channel."
+      - alert: AlertDeliveryFailing
+        expr: increase(ims_alert_delivery_line_failure_total[15m]) > 0 or increase(ims_alert_delivery_teams_failure_total[15m]) > 0 or increase(ims_alert_delivery_errors_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          component: alerting
+        annotations:
+          summary: "Alert delivery failing"
+          description: "Node-RED recorded failed LINE/Teams delivery attempts or webhook errors in the last 15 minutes."
+      - alert: AlertDeliverySilentFailure
+        expr: increase(ims_alert_delivery_received_total[15m]) > 0 and (increase(ims_alert_delivery_line_success_total[15m]) + increase(ims_alert_delivery_teams_success_total[15m])) == 0
+        for: 5m
+        labels:
+          severity: critical
+          component: alerting
+        annotations:
+          summary: "Alerts received but none delivered"
+          description: "Alert webhook received alerts in the last 15 minutes, but no LINE or Teams delivery succeeded."

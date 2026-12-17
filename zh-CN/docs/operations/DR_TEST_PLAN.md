@@ -140,7 +140,7 @@ sequenceDiagram
 
 ## 6. 相关技术文档
 
-- `docs/operations/BACKUP_RESTORE.md` — 备份脚本目前实际能做的事、如何验证恢复，以及尚未提供的加密与 PITR 步骤
+- `docs/operations/BACKUP_RESTORE.md` — 加密备份与恢复流程、异地复制挂钩、恢复验证演练以及仍缺少的 PITR 能力
 - `docs/operations/INCIDENT_RESPONSE.md` — 值班应急响应指南与事故升级流转机制
 - `docs/architecture/DATA_RETENTION.md` — 列式数据压缩周期与历史生命周期轮转策略
 - `docs/sre/SLO_DEFINITIONS.md` — 服务质量目标 (SLO) 与错误预算治理体系
