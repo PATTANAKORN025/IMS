@@ -333,7 +333,7 @@ services:
   # ── Grafana Image Renderer ───────────────────────────────
   renderer:
     # pinned to the version proven in the running stack; Dependabot proposes upgrades
-    image: grafana/grafana-image-renderer:v5.12.14
+    image: grafana/grafana-image-renderer:v5.12.15
     container_name: ims-grafana-renderer
     <<: [*default-restart, *default-hardening, *no-caps]
     environment:
