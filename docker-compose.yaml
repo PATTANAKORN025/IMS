@@ -244,7 +244,7 @@ services:
 
   # ── Grafana ───────────────────────────────────────────────
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     container_name: ims-grafana
     <<: [*default-restart, *default-hardening, *no-caps]
     init: true
